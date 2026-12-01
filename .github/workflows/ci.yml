@@ -74,6 +74,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          # Un dossier par tâche : sur un runner auto-hébergé, les tâches d'un même compte se marchaient dessus dans ~/setup-pnpm.
+          dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ inputs.node-version }}
@@ -129,6 +132,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          # Un dossier par tâche : sur un runner auto-hébergé, les tâches d'un même compte se marchaient dessus dans ~/setup-pnpm.
+          dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ inputs.node-version }}
