@@ -45,6 +45,12 @@ on:
           seulement pour un dépôt privé qui a ses runners inscrits).
         type: string
         default: '"ubuntu-latest"'
+      e2e-parts:
+        description: >-
+          Nombre de parts des tests de bout en bout (1 à 4). Chaque part tourne dans sa propre tâche, avec sa propre base :
+          les tests qui partagent une base ne se gênent plus, et le temps d'attente est divisé.
+        type: number
+        default: 1
 
 permissions:
   contents: read
@@ -80,7 +86,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ inputs.node-version }}
-          cache: pnpm
+          # Sur un runner auto-hébergé, le magasin pnpm reste sur le serveur : pas de cache GitHub à téléverser.
+          cache: ${{ !contains(inputs.runner, 'self-hosted') && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run lint
@@ -104,9 +111,13 @@ jobs:
           SKIP_ENV_VALIDATION: "1"
 
   e2e:
-    name: Tests de bout en bout
+    name: Tests de bout en bout, part ${{ matrix.part }}
     if: ${{ inputs.e2e }}
     runs-on: ${{ fromJSON(inputs.runner) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.e2e-parts == 4 && '[1,2,3,4]' || inputs.e2e-parts == 3 && '[1,2,3]' || inputs.e2e-parts == 2 && '[1,2]' || '[1]') }}
     timeout-minutes: 30
     services:
       postgres:
@@ -138,7 +149,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ inputs.node-version }}
-          cache: pnpm
+          # Sur un runner auto-hébergé, le magasin pnpm reste sur le serveur : pas de cache GitHub à téléverser.
+          cache: ${{ !contains(inputs.runner, 'self-hosted') && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
       # Le port de la base n'est connu qu'une fois le service lancé (contexte « job », lisible dans les étapes).
       - name: Adresse de la base de test
@@ -153,13 +165,33 @@ jobs:
           AVEC_DEPS: ${{ !contains(inputs.runner, 'self-hosted') && '--with-deps' || '' }}
         run: pnpm exec playwright install $AVEC_DEPS chromium
       - run: pnpm run build
-      - run: pnpm run test:e2e
+      - name: Tests de bout en bout
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ inputs.e2e-parts }}
+        run: |
+          if [ "$PARTS" -gt 1 ]; then pnpm run test:e2e --shard="$PART/$PARTS"; else pnpm run test:e2e; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ failure() }}
         with:
-          name: rapport-playwright
+          name: rapport-playwright-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
+
+  # Synthèse des parts : garde le nom « Tests de bout en bout » que vérifient les règles de branche des dépôts.
+  e2e-synthese:
+    name: Tests de bout en bout
+    if: ${{ always() && inputs.e2e }}
+    needs: [e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Résultat des parts
+        env:
+          RESULTAT: ${{ needs.e2e.result }}
+        run: |
+          echo "Parts des tests de bout en bout : $RESULTAT"
+          [ "$RESULTAT" = success ]
 
   securite:
     if: ${{ inputs.security }}
