@@ -55,7 +55,9 @@ jobs:
 
       # Commits de la pull request (ou du push ; push qui crée la branche ou réécrit l'histoire : le dernier
       # commit) ; à la demande ou la nuit, les dernières 26 heures. L'historique complet d'un dépôt se passe une
-      # fois à son branchement (gitleaks git sans --log-opts), puis chaque semaine (doc 45).
+      # fois à son branchement (gitleaks git sans --log-opts). Pas de passage hebdomadaire : un workflow réutilisable ne se
+      # planifie pas seul, chaque pull request et chaque push sont déjà analysés, et les failles des dépendances sont suivies
+      # par Renovate (alertes de faille et OSV, D-946).
       # Les valeurs viennent de variables d'environnement, jamais d'un texte inséré dans la commande.
       - name: Secrets (gitleaks)
         env:
