@@ -183,7 +183,8 @@ jobs:
     name: Tests de bout en bout
     if: ${{ always() && inputs.e2e }}
     needs: [e2e]
-    runs-on: ubuntu-latest
+    # Mêmes machines que les parts : sur ubuntu-latest, ce contrôle ne démarre plus quand le budget GitHub est épuisé.
+    runs-on: ${{ fromJSON(inputs.runner) }}
     timeout-minutes: 5
     steps:
       - name: Résultat des parts
