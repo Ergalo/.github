@@ -33,7 +33,7 @@ jobs:
   securite:
     uses: Ergalo/.github/.github/workflows/securite.yml@v2
     with:
-      runner: '["self-hosted","ergalo"]'   # runners d'ergalo-ci ; par défaut '"ubuntu-latest"'
+      runner: '["self-hosted","ergalo"]'   # runners d'ergalo-moteur ; par défaut '"ubuntu-latest"'
 ```
 
 Contrôle obligatoire : `securite / Sécurité`. Une alerte se corrige, ou se justifie dans le dépôt appelant (voir l'en-tête de `securite.yml`), jamais en coupant l'analyse.

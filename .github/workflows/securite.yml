@@ -11,7 +11,7 @@
 #         runner: '["self-hosted","ergalo"]'
 #
 # Images épinglées par version et par empreinte (sha256), actions par SHA : Renovate les met à jour
-# (Ergalo/renovate-config). Les images sont multi-architectures (le runner ergalo-ci est en ARM64).
+# (Ergalo/renovate-config). Les images sont multi-architectures (les runners peuvent être en ARM64 ou en x64).
 #
 # Justifier une alerte, dans le dépôt appelant (jamais en désactivant l'analyse) :
 #   - gitleaks : `.gitleaksignore` (empreinte de l'alerte) ou `.gitleaks.toml` ;
@@ -26,7 +26,7 @@ on:
       runner:
         description: >-
           Où tourner, en JSON : '"ubuntu-latest"' (par défaut, runner GitHub) ou '["self-hosted","ergalo"]'
-          (runners d'ergalo-ci, aucune minute facturée, seulement pour un dépôt privé qui a ses runners inscrits).
+          (runners d'ergalo-moteur, aucune minute facturée, seulement pour un dépôt privé qui a ses runners inscrits).
         type: string
         default: '"ubuntu-latest"'
       semgrep:
