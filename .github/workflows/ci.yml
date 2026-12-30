@@ -41,7 +41,7 @@ on:
         default: true
       runner:
         description: >-
-          Où tourner, en JSON : '"ubuntu-latest"' (par défaut) ou '["self-hosted","ergalo"]' (runners d'ergalo-ci,
+          Où tourner, en JSON : '"ubuntu-latest"' (par défaut) ou '["self-hosted","ergalo"]' (runners d'ergalo-moteur,
           seulement pour un dépôt privé qui a ses runners inscrits).
         type: string
         default: '"ubuntu-latest"'
@@ -159,7 +159,7 @@ jobs:
         run: echo "DATABASE_URL=postgres://app:app@localhost:$PORT_BASE/app" >> "$GITHUB_ENV"
       - run: pnpm run db:migrate
       # Dépendances système de Chromium : installées par Playwright sur un runner GitHub ; déjà présentes
-      # sur ergalo-ci (pas de sudo pour le runner).
+      # sur les runners auto-hébergés (pas de sudo pour le runner).
       - name: Navigateurs de test
         env:
           AVEC_DEPS: ${{ !contains(inputs.runner, 'self-hosted') && '--with-deps' || '' }}
